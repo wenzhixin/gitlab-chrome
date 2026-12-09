@@ -1,0 +1,6 @@
+node_modules/
+output/
+.wxt/
+.playwright-mcp/
+.DS_Store
+yarn.lock
