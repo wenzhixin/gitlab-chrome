@@ -26,6 +26,7 @@ export default {
   interval: 'Refresh interval',
   language: 'Language',
   mark_all_read: 'Mark all as read',
+  mark_read: 'Mark as read',
   minutes: 'minutes',
   move_down: 'Move down',
   move_up: 'Move up',

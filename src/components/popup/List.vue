@@ -168,6 +168,16 @@
           </span>
 
           <button
+            v-if="isUnread(mr)"
+            class="gl-icon-btn mr-mark-read"
+            :title="t('mark_read')"
+            :aria-label="t('mark_read')"
+            type="button"
+            @click="markRead(mr)"
+          >
+            <i class="fas fa-envelope-open" />
+          </button>
+          <button
             class="gl-icon-btn"
             :title="t('copy_reference')"
             type="button"

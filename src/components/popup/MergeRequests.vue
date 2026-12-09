@@ -154,7 +154,15 @@ const markRead = async key => {
       continue
     }
 
-    roleData.unreadList = (roleData.unreadList || []).filter(item => item !== key)
+    const unreadList = roleData.unreadList || []
+    const belongsToTab = unreadList.includes(key) ||
+      (roleData.mergeRequests || []).some(mr => mr.key === key)
+
+    if (!belongsToTab) {
+      continue
+    }
+
+    roleData.unreadList = unreadList.filter(item => item !== key)
 
     const readList = (roleData.readList || []).filter(item => item !== key)
 

@@ -26,6 +26,7 @@ export default {
   interval: '刷新间隔',
   language: '语言',
   mark_all_read: '全部已读',
+  mark_read: '标记已读',
   minutes: '分钟',
   move_down: '下移',
   move_up: '上移',
