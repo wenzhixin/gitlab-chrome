@@ -84,7 +84,7 @@ gitlab-chrome/
 - **首轮不打扰**：某 role 首次加载（无 `lastRead`）先写入 `Date.now()` 并跳过该 role 的通知，避免存量 MR 全部弹窗。
 - **通知**：仅 `updatedAt > lastNotified` 且状态在 `notifyStates` 内的 MR 才通知，单次刷新跨 Tab 最多 4 条，5 秒后自动关闭；即使通知关闭也会推进 `lastNotified`，重新开启时不会补发旧通知。
 - **badge**：把已启用 Tab 的 `unreadList` 合并后按 key 去重计数；请求失败显示 `x`。
-- **已读**：点击整行把 key 从所有启用 role 的 `unreadList` 移除并写入各自 `readList`（不改 `lastRead`）。“全部已读”清空 `unreadList`/`readList` 并把 `lastRead` 置为当前时间。
+- **已读**：点击整行或未读行右侧的“标记已读”按钮，把 key 从包含该 MR 的启用 role 的 `unreadList` 移除并写入各自 `readList`（不改 `lastRead`），不包含该 MR 的 Tab 保持不变。“全部已读”清空 `unreadList`/`readList` 并把 `lastRead` 置为当前时间。
 - **过滤**：`all / mergeable / unresolved / conflicts / pipeline_failed / draft / unread`，与标题搜索可组合。「可合并」是四个问题过滤的逻辑与非：仅 `state === 'opened'` 且非 Draft、无冲突、无未解决评论、Pipeline 通过（无 pipeline 或 SUCCESS/WARNING/SKIPPED）时命中；RUNNING/PENDING/MANUAL/CANCELED 既不算通过也不算失败，只出现在「全部」。子条件部分满足时按各自命中的问题过滤展示（可同时命中多个），「可合并」与四个问题过滤两两互斥；下拉中「可合并」紧跟「全部」，默认选中仍是「全部」，历史存储里的非法过滤值回退为「全部」。
 - 同一个 MR 可以同时出现在两个 Tab（例如既是作者又是指派人），各 Tab 忠实展示，只有 badge 去重。
 - Service Worker 由 `alarms` 定时刷新，并有每分钟的 alarm keep-alive；配置保存后发 `OPTIONS_SAVED` 重建后台实例，popup 的刷新按钮发 `REFRESH`。
@@ -168,7 +168,7 @@ yarn lint             # eslint src，零 error
 1. `output/chrome-mv3/manifest.json` 含 `alarms/notifications/storage/tabs`，`action.default_popup` 为 `popup.html`，`options_ui.page` 为 `options.html` 且 `open_in_tab: true`，`background.service_worker` 存在。
 2. 首次打开 Options 落在第一步，填地址 + PAT 点“下一步”应显示当前用户名；无效 token 会提示 HTTP 401/403。
 3. popup 各 Tab 标题括号内的数字等于该查询范围的 `count`（配置项目范围时为过滤后条数），列表 `updatedAt` 倒序。
-4. 点击未读行后蓝点消失、badge 减 1；“全部已读”后 badge 归 0；同一 MR 跨 Tab 只计 1 次。
+4. 点击未读行或行内“标记已读”按钮后蓝点与按钮消失、badge 减 1（“仅未读”过滤下该行同时消失）；不包含该 MR 的 Tab 未读数不变；“全部已读”后 badge 归 0；同一 MR 跨 Tab 只计 1 次。
 5. 七种过滤与标题搜索可组合，顺序仍为 `updatedAt` 倒序；「可合并」选中的结果与四个问题过滤的结果无交集。
 6. 把刷新间隔设为 1 分钟，更新一条指派给自己的 MR，下一个 alarm 应弹通知（5 秒后消失）；改坏 token 后刷新，popup 显示错误条、badge 显示 `x`。
 7. Service Worker 控制台无未处理异常；切换中英文后相对时间与通知文案同步。
