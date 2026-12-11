@@ -23,7 +23,6 @@ The PAT is stored as plain text in the extension's local storage so that the bac
 | `alarms` | Schedule the periodic refresh of merge requests at the interval you choose |
 | `notifications` | Show desktop notifications when a merge request is updated |
 | `storage` | Save your configuration, cached merge requests and read state locally |
-| `tabs` | Open the options page on first run and open merge requests in a new tab |
 | Host permissions (`http://*/*`, `https://*/*`) | The GitLab server address is user-configurable, so the extension must be able to reach any host you enter |
 
 ## Data Retention

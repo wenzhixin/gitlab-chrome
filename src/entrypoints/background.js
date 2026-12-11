@@ -131,7 +131,9 @@ class Background {
     this.options = await Utils.getStorage('options')
 
     if (!this.options?.url || !this.options?.token) {
-      chrome.tabs.create({ url: chrome.runtime.getURL('options.html') })
+      chrome.runtime.openOptionsPage().catch(error => {
+        console.error('Failed to open options page:', error)
+      })
       return false
     }
 

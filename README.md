@@ -145,12 +145,12 @@ GitLab sprite 在扩展内不可直接引用，统一映射到 FontAwesome：
 
 | 项 | 说明 |
 |---|---|
-| `permissions` | `alarms`（定时刷新）、`notifications`（桌面通知）、`storage`（配置与缓存）、`tabs`（打开 Options / MR 链接） |
+| `permissions` | `alarms`（定时刷新）、`notifications`（桌面通知）、`storage`（配置与缓存） |
 | `host_permissions` | `http://*/*`、`https://*/*`（GitLab 地址可配置）；固定域名时可收窄 |
 | PAT scope | `read_api` 或 `api` |
 | PAT 存储 | 明文保存在 `chrome.storage.local`，仅本机、不上传；不使用 URL query 传 token |
 
-扩展没有 content script，不读取页面 Cookie / DOM；`tabs` 仅用于打开设置页与 MR 链接。
+扩展没有 content script，不读取页面 Cookie / DOM；首次运行通过 `chrome.runtime.openOptionsPage()` 打开设置页，MR 链接直接用 `<a target="_blank">` 打开，均无需 `tabs` 权限。
 
 ## 6. 构建 / 调试 / 验证
 
@@ -165,7 +165,7 @@ yarn lint             # eslint src，零 error
 
 验证要点：
 
-1. `output/chrome-mv3/manifest.json` 含 `alarms/notifications/storage/tabs`，`action.default_popup` 为 `popup.html`，`options_ui.page` 为 `options.html` 且 `open_in_tab: true`，`background.service_worker` 存在。
+1. `output/chrome-mv3/manifest.json` 含 `alarms/notifications/storage` 且不含 `tabs`，`action.default_popup` 为 `popup.html`，`options_ui.page` 为 `options.html` 且 `open_in_tab: true`，`background.service_worker` 存在。
 2. 首次打开 Options 落在第一步，填地址 + PAT 点“下一步”应显示当前用户名；无效 token 会提示 HTTP 401/403。
 3. popup 各 Tab 标题括号内的数字等于该查询范围的 `count`（配置项目范围时为过滤后条数），列表 `updatedAt` 倒序。
 4. 点击未读行或行内“标记已读”按钮后蓝点与按钮消失、badge 减 1（“仅未读”过滤下该行同时消失）；不包含该 MR 的 Tab 未读数不变；“全部已读”后 badge 归 0；同一 MR 跨 Tab 只计 1 次。
