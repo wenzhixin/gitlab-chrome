@@ -5,7 +5,7 @@ export default defineConfig({
   manifest: () => ({
     name: 'GitLab Notification',
     description: 'Show assigned, review-requested and authored merge requests from GitLab',
-    permissions: ['alarms', 'notifications', 'storage', 'tabs'],
+    permissions: ['alarms', 'notifications', 'storage'],
     host_permissions: ['http://*/*', 'https://*/*'],
     action: {
       default_icon: {
