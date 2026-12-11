@@ -1,7 +1,7 @@
 {
   "name": "gitlab-chrome",
   "description": "GitLab notification tools",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "author": "zhixin <wenzhixin2010@gmail.com>",
   "license": "MIT",
