@@ -231,5 +231,10 @@ onMounted(async () => {
       }
     }
   })
+
+  // The network may be back, retry instead of keeping the badge on "x" until the next alarm
+  if (enabledTabs.value.some(tab => data.value[tab.role]?.error)) {
+    refresh()
+  }
 })
 </script>

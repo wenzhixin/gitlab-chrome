@@ -174,9 +174,13 @@ class Background {
     return keys.size
   }
 
+  hasError (data = this.data, tabs = this.getEnabledTabs()) {
+    return tabs.some(tab => data?.[tab.role]?.error)
+  }
+
   updateBadge (count = this.getUnreadCount()) {
     this.unreadCount = count
-    Utils.setBadgeText(this.error ? 'x' : count > 0 ? `${count}` : '')
+    Utils.setBadgeText(this.error || this.hasError() ? 'x' : count > 0 ? `${count}` : '')
   }
 
   // The popup may be closed right after writing, so drive the badge from storage
@@ -186,6 +190,8 @@ class Background {
       const options = this.options || await Utils.getStorage('options') || {}
       const tabs = (options.tabs || []).filter(tab => tab.enabled)
 
+      this.error = tabs.some(tab => data?.[tab.role]?.error)
+      this.data = data
       this.updateBadge(this.getUnreadCount(data, tabs))
     } catch (error) {
       console.error('Error syncing badge from storage:', error)
@@ -193,6 +199,10 @@ class Background {
   }
 
   async initRequest () {
+    // Only the latest request may write, overlapping refreshes can finish out of order
+    const requestId = this.requestId = (this.requestId || 0) + 1
+    const isLatest = () => requestId === this.requestId
+
     try {
       this.error = false
 
@@ -201,6 +211,11 @@ class Background {
       this.data = await Utils.getStorage('data') || {}
 
       const result = await fetchMergeRequests(this.options, this.options.tabs)
+
+      if (!isLatest()) {
+        return
+      }
+
       let notifyCount = 0
 
       for (const tab of this.getEnabledTabs()) {
@@ -256,8 +271,19 @@ class Background {
       await Utils.setStorage('data', this.data)
     } catch (error) {
       console.error('Error in initRequest:', error)
+
+      if (!isLatest()) {
+        return
+      }
+
       this.error = true
-      this.data = this.data || {}
+
+      // Another request may have replaced the cache meanwhile, so flag the current data
+      this.data = await Utils.getStorage('data') || this.data || {}
+
+      if (!isLatest()) {
+        return
+      }
 
       for (const tab of this.getEnabledTabs()) {
         this.data[tab.role] = {
@@ -275,7 +301,9 @@ class Background {
 
       await Utils.setStorage('data', this.data)
     } finally {
-      this.updateBadge()
+      if (isLatest()) {
+        this.updateBadge()
+      }
     }
   }
 
