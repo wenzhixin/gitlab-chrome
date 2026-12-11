@@ -83,7 +83,7 @@ gitlab-chrome/
 - **未读判定**：`updatedAt > lastRead && !readList.includes(key)`；`key = project.fullPath + '!' + iid + 更新时间`，MR 一旦更新 key 变化，重新变为未读。
 - **首轮不打扰**：某 role 首次加载（无 `lastRead`）先写入 `Date.now()` 并跳过该 role 的通知，避免存量 MR 全部弹窗。
 - **通知**：仅 `updatedAt > lastNotified` 且状态在 `notifyStates` 内的 MR 才通知，单次刷新跨 Tab 最多 4 条，5 秒后自动关闭；即使通知关闭也会推进 `lastNotified`，重新开启时不会补发旧通知。
-- **badge**：把已启用 Tab 的 `unreadList` 合并后按 key 去重计数；请求失败显示 `x`。
+- **badge**：把已启用 Tab 的 `unreadList` 合并后按 key 去重计数；请求失败显示 `x`。popup 打开时若缓存带有失败标记会自动重试一次，恢复网络后无需等到下一个 alarm。
 - **已读**：点击整行或未读行右侧的“标记已读”按钮，把 key 从包含该 MR 的启用 role 的 `unreadList` 移除并写入各自 `readList`（不改 `lastRead`），不包含该 MR 的 Tab 保持不变。“全部已读”清空 `unreadList`/`readList` 并把 `lastRead` 置为当前时间。
 - **过滤**：`all / mergeable / unresolved / conflicts / pipeline_failed / draft / unread`，与标题搜索可组合。「可合并」是四个问题过滤的逻辑与非：仅 `state === 'opened'` 且非 Draft、无冲突、无未解决评论、Pipeline 通过（无 pipeline 或 SUCCESS/WARNING/SKIPPED）时命中；RUNNING/PENDING/MANUAL/CANCELED 既不算通过也不算失败，只出现在「全部」。子条件部分满足时按各自命中的问题过滤展示（可同时命中多个），「可合并」与四个问题过滤两两互斥；下拉中「可合并」紧跟「全部」，默认选中仍是「全部」，历史存储里的非法过滤值回退为「全部」。
 - 同一个 MR 可以同时出现在两个 Tab（例如既是作者又是指派人），各 Tab 忠实展示，只有 badge 去重。
@@ -171,7 +171,8 @@ yarn lint             # eslint src，零 error
 4. 点击未读行或行内“标记已读”按钮后蓝点与按钮消失、badge 减 1（“仅未读”过滤下该行同时消失）；不包含该 MR 的 Tab 未读数不变；“全部已读”后 badge 归 0；同一 MR 跨 Tab 只计 1 次。
 5. 七种过滤与标题搜索可组合，顺序仍为 `updatedAt` 倒序；「可合并」选中的结果与四个问题过滤的结果无交集。
 6. 把刷新间隔设为 1 分钟，更新一条指派给自己的 MR，下一个 alarm 应弹通知（5 秒后消失）；改坏 token 后刷新，popup 显示错误条、badge 显示 `x`。
-7. Service Worker 控制台无未处理异常；切换中英文后相对时间与通知文案同步。
+7. 断网时等一次自动刷新（badge 显示 `x`），恢复网络后直接打开 popup：列表刷新、错误条消失、badge 恢复为未读数，无需等待下一个 alarm 或手动点刷新。
+8. Service Worker 控制台无未处理异常；切换中英文后相对时间与通知文案同步。
 
 ## 7. 已知限制
 
