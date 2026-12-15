@@ -2,5 +2,6 @@ node_modules/
 output/
 .wxt/
 .playwright-mcp/
+.env.submit
 .DS_Store
 yarn.lock
