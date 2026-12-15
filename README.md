@@ -96,7 +96,7 @@ gitlab-chrome/
 | `state` | MR 状态 | 左侧状态圆图标 | 状态徽标 + 无 pipeline 时的左图标 |
 | `draft` | 草稿 | 标题前缀 `Draft:` | 标题内 `Draft:` 前缀（标题已含时不重复） |
 | `headPipeline.status` / `detailedStatus` | Pipeline | `li.issuable-pipeline-status > a.ci-icon-*` | 左图标优先取 pipeline 状态；右侧徽标显示 `detailedStatus.text`（如 `Passed`） |
-| `userDiscussionsCount - resolvedDiscussionsCount` | 未解决评论 | 评论线程徽标 `8 of 10` | `unresolved of total` 徽标，未解决数 > 0 时琥珀色 |
+| `resolvableDiscussionsCount - resolvedDiscussionsCount` | 未解决评论 | 评论线程徽标 `8 of 10` | `unresolved of total` 徽标，未解决数 > 0 时琥珀色 |
 | `conflicts` / `detailedMergeStatus === 'CONFLICT'` | 合并冲突 | 冲突警告 | 左侧警告图标 + 红色“存在冲突”徽标 |
 | `approved` / `approvedBy { nodes }` | 审批 | 审批徽标与头像 | 重叠头像组（16px、-4px 重叠、最多 3 枚 + `+N` 折叠+气泡），空头像回退首字母色块 |
 | `labels { nodes }` | 标签 | 标题后的标签 pill | 用后端 `color` / `textColor` 渲染 |
