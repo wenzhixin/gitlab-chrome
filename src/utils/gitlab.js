@@ -124,7 +124,7 @@ const MR_FRAGMENT = `fragment MR on MergeRequest {
   detailedMergeStatus
   conflicts
   headPipeline { status detailedStatus { icon text group } }
-  userDiscussionsCount
+  resolvableDiscussionsCount
   resolvedDiscussionsCount
   userNotesCount
   approvedBy { nodes { username name avatarUrl webUrl } }
@@ -198,7 +198,7 @@ export const normalizeMR = (node, { base }) => {
       text: node.headPipeline.detailedStatus?.text || node.headPipeline.status
     } :
     null
-  const unresolvedDiscussions = Math.max(0, (node.userDiscussionsCount || 0) - (node.resolvedDiscussionsCount || 0))
+  const unresolvedDiscussions = Math.max(0, (node.resolvableDiscussionsCount || 0) - (node.resolvedDiscussionsCount || 0))
   const mr = {
     approved: node.approved,
     approvedBy: (node.approvedBy?.nodes || []).map(user => ({ ...user, avatarUrl: absoluteUrl(base, user.avatarUrl) })),
@@ -220,7 +220,7 @@ export const normalizeMR = (node, { base }) => {
     state: node.state,
     targetBranch: node.targetBranch,
     title: node.title,
-    totalDiscussions: node.userDiscussionsCount || 0,
+    totalDiscussions: node.resolvableDiscussionsCount || 0,
     unresolvedDiscussions,
     updatedAt: node.updatedAt,
     userNotesCount: node.userNotesCount || 0,
