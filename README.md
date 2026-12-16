@@ -174,7 +174,39 @@ yarn lint             # eslint src，零 error
 7. 断网时等一次自动刷新（badge 显示 `x`），恢复网络后直接打开 popup：列表刷新、错误条消失、badge 恢复为未读数，无需等待下一个 alarm 或手动点刷新。
 8. Service Worker 控制台无未处理异常；切换中英文后相对时间与通知文案同步。
 
-## 7. 已知限制
+## 7. 发布新版本
+
+打包与提交走 WXT 的 `wxt submit`（底层 `publish-browser-extension`，使用 Chrome Web Store API v2，v1.1 已于 2026-10-15 停用）。API 只能更新已有扩展，不能新建商品；首次创建商品、填写商品详情与隐私权页面仍需在开发者信息中心手动完成。
+
+**一次性配置（敏感凭据由发布者本人填写）：**
+
+1. Google 账号开启两步验证；Google Cloud 控制台启用 Chrome Web Store API，配置 OAuth 同意屏幕。
+2. 创建服务账号（Service Account），下载 JSON 密钥；在 Chrome 应用商店开发者信息中心 → 发布者设置中把该服务账号邮箱添加为 API 访问成员。
+3. 复制 `.env.submit.example` 为 `.env.submit`（已 gitignore），填入：
+   - `CHROME_PUBLISHER_ID`：开发者信息中心 URL `/devconsole/<publisher-id>` 中的那段
+   - `CHROME_EXTENSION_ID`：扩展 ID，即商店详情页 URL 中的那段
+   - `CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL` / `CHROME_SERVICE_ACCOUNT_PRIVATE_KEY`：服务账号 JSON 密钥里的 `client_email` 与 `private_key`（保留 `\n` 原样，`wxt submit init` 会自动把 `\n` 转成真实换行）
+
+`.env.submit` 也可用 `yarn wxt submit init` 交互式生成。
+
+**每次发布：**
+
+```bash
+# 1. 先在 package.json 提升 version（manifest 版本号来自这里）
+# 2. 打包并本地验证
+yarn lint
+yarn zip
+
+# 3. 先用 dry-run 验证凭据与连通性（不上传、不提交审核）
+yarn wxt submit --dry-run --chrome-zip output/*-chrome.zip
+
+# 4. 正式上传并提交审核（审核通过后自动公开发布）
+yarn release
+```
+
+`yarn release` 等于 `wxt submit --chrome-zip output/*-chrome.zip`。想只上传不打审核，设 `CHROME_SKIP_SUBMIT_REVIEW=true`；想审核通过后先暂存、稍后手动发布，设 `CHROME_PUBLISH_TYPE=STAGED_PUBLISH`。CI 中把 `.env.submit` 的各项作为 secrets 注入即可。
+
+## 8. 已知限制
 
 - **GraphQL 复杂度**：实例 `max_complexity = 300`，因此单 Tab 条数只提供 10/25/50，启用 Tab 合计 ≤150（保存时校验）；条数超限时请调小，不会拆成多次请求。
 - **无 `totalCount`**：用连接上的 `count` 作为 Tab 总数，它代表当前 `state` 查询范围的总数，可能与 GitLab 页面 `Active 66` 这类跨范围计数不一致。
